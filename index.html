@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bharat Darshan 2027 — Mobile App</title>
+  <!-- Mobile Web App / PWA Meta Tags for Android & iPhone -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yatra 2027" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .app-header-curve {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0284C7 100%);
+      border-bottom-left-radius: 28px;
+      border-bottom-right-radius: 28px;
+    }
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background-color: #34D399;
+      animation: pulse-ring 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-200/80 text-slate-900 antialiased selection:bg-sky-100">
+
+  <!-- Mobile App Shell -->
+  <div class="max-w-md mx-auto min-h-screen bg-[#F4F7FB] shadow-2xl relative pb-28 flex flex-col">
+
+    <!-- Top Premium Curved App Header -->
+    <header class="app-header-curve text-white px-5 pt-5 pb-5 shadow-lg sticky top-0 z-30">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-white/15 text-[10px] font-bold tracking-wider uppercase text-sky-100">20 Days • 14 Cities</span>
+          </div>
+          <h1 class="text-xl font-extrabold tracking-tight mt-1">Bharat Darshan 2027</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <!-- Booking Progress Pill -->
+          <div class="bg-white/20 backdrop-blur-xs px-2.5 py-1.5 rounded-full text-xs font-extrabold flex items-center gap-1.5 border border-white/15">
+            <span class="w-2 h-2 rounded-full bg-emerald-300"></span>
+            <span id="bookedCounter">0/32</span>
+          </div>
+          <!-- Install Guide Button -->
+          <button onclick="toggleInstallModal(true)" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/15 flex items-center justify-center transition cursor-pointer" title="Install as Phone App">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar inside Header -->
+      <div class="mt-3 relative">
+        <input
+          type="text"
+          id="searchInput"
+          oninput="renderTimeline()"
+          placeholder="Search city, temple, train no, station time..."
+          class="w-full pl-9 pr-3 py-2 text-xs bg-white text-slate-800 placeholder-slate-400 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-300 shadow-xs"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+        </svg>
+      </div>
+    </header>
+
+    <!-- Date Selector Strip -->
+    <section class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 shadow-2xs sticky top-[124px] z-20">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div id="selectedFullDate" class="text-[11px] font-semibold text-slate-400">27 Jan – 15 Feb 2027</div>
+          <div class="flex items-center gap-2">
+            <h2 id="selectedDayHeading" class="text-base font-extrabold text-slate-900">All 20 Days</h2>
+            <span id="eventCountBadge" class="text-[11px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full">32 Steps</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="selectDate('ALL')" class="text-xs font-bold text-blue-700 hover:underline px-2 py-1 cursor-pointer">All</button>
+          <button onclick="stepDate(-1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer" title="Previous Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+          </button>
+          <button onclick="stepDate(1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 cursor-pointer" title="Next Day">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Calendar Strip -->
+      <div id="dateStrip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- Main Vertical Timeline Content -->
+    <main class="px-4 pt-5 flex-1">
+      <div id="timelineContainer" class="space-y-4">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden text-center py-14 px-4">
+        <div class="w-12 h-12 rounded-full bg-slate-200/70 text-slate-500 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+        </div>
+        <p class="text-sm font-bold text-slate-700">No schedule items found</p>
+        <p class="text-xs text-slate-400 mt-1">Tap "All" or switch tabs below to view full schedule.</p>
+      </div>
+    </main>
+
+    <!-- Bottom App Navigation Bar -->
+    <nav class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-slate-200/90 px-2 pt-2 pb-3 flex items-end justify-around z-30 shadow-[0_-6px_24px_rgba(15,23,42,0.06)]">
+      <button onclick="setTab('all')" data-tab="all" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 text-blue-700 font-bold cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+        <span class="text-[10px]">All Plan</span>
+      </button>
+
+      <button onclick="setTab('train')" data-tab="train" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 font-medium cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h8m-8 4h8m-6 4h4M6 3h12a2 2 0 012 2v11a3 3 0 01-3 3H7a3 3 0 01-3-3V5a2 2 0 012-2zm1 16l-2 2m12-2l2 2" /></svg>
+        <span class="text-[10px]">Trains</span>
+      </button>
+
+      <!-- Center Floating Action Button -->
+      <div class="relative -top-4 flex flex-col items-center">
+        <button onclick="setTab('urgent')" data-tab="urgent" class="w-14 h-14 rounded-full bg-gradient-to-tr from-[#DC2626] to-[#EF4444] text-white shadow-lg ring-4 ring-[#F4F7FB] flex items-center justify-center transition active:scale-95 cursor-pointer" title="Urgent IRCTC Bookings">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+        </button>
+        <span class="text-[10px] font-extrabold text-red-600 mt-1">Urgent</span>
+      </div>
+
+      <button onclick="setTab('tickets')" data-tab="tickets" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 font-medium cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" /></svg>
+        <span class="text-[10px]">Ticket</span>
+      </button>
+
+      <button onclick="setTab('sightseeing')" data-tab="sightseeing" class="nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 font-medium cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+        <span class="text-[10px]">Travel Point</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Install App Guide Modal (iPhone & Android) -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Install on Phone (iOS &amp; Android)</h3>
+          <p class="text-xs text-slate-500">Works full-screen &amp; offline during train travel</p>
+        </div>
+        <button onclick="toggleInstallModal(false)" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-700">
+        <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="font-extrabold text-slate-900 mb-1">1. Upload Free (15 Seconds)</div>
+          <p>Drop this HTML file on <span class="font-mono font-bold text-blue-700">app.netlify.com/drop</span> or <span class="font-mono font-bold text-blue-700">tiiny.host</span> and share the link in your WhatsApp group.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-blue-50/70 border border-blue-200/70">
+          <div class="font-extrabold text-blue-900 mb-1">2. iPhone (Safari)</div>
+          <p>Open link in <b>Safari</b> → tap <b>Share (⬆️)</b> → tap <b>"Add to Home Screen"</b> → tap <b>Add</b>.</p>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200/70">
+          <div class="font-extrabold text-emerald-900 mb-1">3. Android (Chrome)</div>
+          <p>Open link in <b>Chrome</b> → tap <b>⋮ Menu</b> → tap <b>"Install app"</b> or <b>"Add to Home screen"</b>.</p>
+        </div>
+      </div>
+      <button onclick="toggleInstallModal(false)" class="mt-4 w-full py-2.5 rounded-xl bg-[#1E3A8A] text-white font-bold text-xs cursor-pointer">Got It</button>
+    </div>
+  </div>
+
+  <script>
+    let selectedDateKey = 'ALL';
+    let activeTab = 'all';
+    let simulatedDate = null;
+    let currentLiveDateKey = '27 Jan';
+    let completedSteps = {};
+
+    try {
+      completedSteps = JSON.parse(localStorage.getItem('bharatDarshanBooked2027') || '{}');
+    } catch (e) {
+      completedSteps = {};
+    }
+
+    const calendarDates = [
+      { key: 'ALL', day: 'ALL', num: '20', month: 'Days', full: '27 Jan – 15 Feb 2027' },
+      { key: '27 Jan', day: 'Wed', num: '27', month: 'Jan', full: 'Wednesday, 27 January 2027' },
+      { key: '28 Jan', day: 'Thu', num: '28', month: 'Jan', full: 'Thursday, 28 January 2027' },
+      { key: '29 Jan', day: 'Fri', num: '29', month: 'Jan', full: 'Friday, 29 January 2027' },
+      { key: '30 Jan', day: 'Sat', num: '30', month: 'Jan', full: 'Saturday, 30 January 2027' },
+      { key: '31 Jan', day: 'Sun', num: '31', month: 'Jan', full: 'Sunday, 31 January 2027' },
+      { key: '01 Feb', day: 'Mon', num: '01', month: 'Feb', full: 'Monday, 01 February 2027' },
+      { key: '02 Feb', day: 'Tue', num: '02', month: 'Feb', full: 'Tuesday, 02 February 2027' },
+      { key: '03 Feb', day: 'Wed', num: '03', month: 'Feb', full: 'Wednesday, 03 February 2027' },
+      { key: '05 Feb', day: 'Fri', num: '05', month: 'Feb', full: 'Friday, 05 February 2027' },
+      { key: '06 Feb', day: 'Sat', num: '06', month: 'Feb', full: 'Saturday, 06 February 2027' },
+      { key: '07 Feb', day: 'Sun', num: '07', month: 'Feb', full: 'Sunday, 07 February 2027' },
+      { key: '08 Feb', day: 'Mon', num: '08', month: 'Feb', full: 'Monday, 08 February 2027' },
+      { key: '09 Feb', day: 'Tue', num: '09', month: 'Feb', full: 'Tuesday, 09 February 2027' },
+      { key: '10 Feb', day: 'Wed', num: '10', month: 'Feb', full: 'Wednesday, 10 February 2027' },
+      { key: '11 Feb', day: 'Thu', num: '11', month: 'Feb', full: 'Thursday, 11 February 2027' },
+      { key: '12 Feb', day: 'Fri', num: '12', month: 'Feb', full: 'Friday, 12 February 2027' },
+      { key: '13 Feb', day: 'Sat', num: '13', month: 'Feb', full: 'Saturday, 13 February 2027' },
+      { key: '14 Feb', day: 'Sun', num: '14', month: 'Feb', full: 'Sunday, 14 February 2027' },
+      { key: '15 Feb', day: 'Mon', num: '15', month: 'Feb', full: 'Monday, 15 February 2027' }
+    ];
+
+    // Enriched itinerary with exact arrival highlight, Ola/Uber/Rapido local travel & cost, ticket class/price, and sightseeing spots
+    const itineraryData = [
+      {
+        step: 1, dateKey: "27 Jan", dateDay: "Wed, 27 Jan",
+        startISO: "2027-01-27T19:00:00", endISO: "2027-01-28T05:05:00",
+        cityLabel: "On Train: Nagpur → Indore",
+        arriveHighlight: "Arrives Indore Jn at 05:05 AM (Thu, 28 Jan)",
+        startTime: "19:00", endTime: "05:05", mode: "TRAIN", category: "train",
+        title: "NGP DADN EXP", trainNo: "12924",
+        ticketType: "General / Unreserved", ticketCost: "~₹175 / person (₹525 for 3)",
+        departure: "Nagpur Jn (NGP) • 19:00", arrival: "Indore Jn (INDB) • 05:05 (+1d)",
+        stationCall: "Reach Nagpur Jn by 18:10 (50m early for General seat)",
+        localTravel: null,
+        duration: "10h 05m", notes: "GENERAL / SL", urgent: false, spots: []
+      },
+      {
+        step: 2, dateKey: "28 Jan", dateDay: "Thu, 28 Jan",
+        startISO: "2027-01-28T06:00:00", endISO: "2027-01-28T18:30:00",
+        cityLabel: "Omkareshwar (Day Excursion)",
+        arriveHighlight: "Reach Omkareshwar by 08:30 AM • Return Indore 18:30",
+        startTime: "06:00", endTime: "18:30", mode: "BUS", category: "stay_darshan",
+        title: "Omkareshwar Jyotirlinga Day Trip", trainNo: null,
+        ticketType: "Govt / Chartered Bus", ticketCost: "~₹240 round-trip / person",
+        departure: "Indore Sarwate Bus Stand • 06:00", arrival: "Indore • 18:30 (Return Bus 16:00)",
+        stationCall: "Walk/Rapido 10m from Indore Jn to Sarwate Bus Stand by 05:50",
+        localTravel: {
+          mode: "MP Govt Bus + Local E-Rickshaw at Ghat",
+          cost3Pax: "₹750 – ₹900 total (for 3 pax)",
+          tip: "Take Rapido/Auto (₹40) from Indore Jn to Sarwate Bus Stand; walk/e-rickshaw (₹20/pax) at Omkareshwar."
+        },
+        duration: "12h 30m", notes: "By Bus • Return to Indore by 18:30", urgent: false,
+        spots: [
+          { name: "Omkareshwar Jyotirlinga Darshan", time: "2.5 – 3 hrs" },
+          { name: "Mamleshwar Temple & Narmada Ghat", time: "1.5 hrs" },
+          { name: "Boating / Parikrama Walk", time: "1 hr" }
+        ]
+      },
+      {
+        step: 3, dateKey: "28 Jan", dateDay: "Thu, 28 Jan",
+        startISO: "2027-01-28T19:50:00", endISO: "2027-01-28T21:40:00",
+        cityLabel: "On Train: Indore → Ujjain",
+        arriveHighlight: "Arrives Ujjain Jn at 21:40 (09:40 PM)",
+        startTime: "19:50", endTime: "21:40", mode: "TRAIN", category: "train",
+        title: "RTM GWALIOR EXP", trainNo: "11125",
+        ticketType: "General / Unreserved", ticketCost: "~₹45 / person (₹135 for 3)",
+        departure: "Indore Jn (INDB) • 19:50", arrival: "Ujjain Jn (UJN) • 21:40",
+        stationCall: "Reach Indore Jn by 19:15 (35m before departure)",
+        localTravel: null,
+        duration: "1h 50m", notes: "GENERAL", urgent: false, spots: []
+      },
+      {
+        step: 4, dateKey: "28 Jan", dateDay: "Thu, 28 Jan → Fri, 29 Jan",
+        startISO: "2027-01-28T21:40:00", endISO: "2027-01-29T20:20:00",
+        cityLabel: "Ujjain (Mahakaleshwar)",
+        arriveHighlight: "Arrive Ujjain at 21:40 (28 Jan) • Full Day Darshan 29 Jan",
+        startTime: "21:40", endTime: "20:20", mode: "STAY", category: "stay_darshan",
+        title: "Ujjain Stay & Mahakal Darshan", trainNo: null,
+        ticketType: "Hotel / Dharamshala Stay", ticketCost: "₹1,000 (1 Night Room for 3)",
+        departure: "Ujjain • 21:40 (28 Jan)", arrival: "Ujjain Jn • 20:20 (29 Jan)",
+        stationCall: "Wrap up sightseeing by 19:15 → Reach Ujjain Jn by 19:40",
+        localTravel: {
+          mode: "Shared E-Rickshaw + Ola Auto / Rapido",
+          cost3Pax: "₹450 – ₹600 total (for 3 pax)",
+          tip: "Stay near Mahakal/Station (walkable). Use Shared Auto/Rapido (₹30–₹80) for Kal Bhairav & Sandipani Ashram."
+        },
+        duration: "22h 40m", notes: "Stay ₹1,000 • Pre-book Bhasma Aarti / Darshan", urgent: false,
+        spots: [
+          { name: "Mahakaleshwar Jyotirlinga & Mahakal Lok", time: "3 – 4 hrs" },
+          { name: "Kal Bhairav & Harsiddhi Mata Temple", time: "2 hrs" },
+          { name: "Ram Ghat (Shipra River) & Sandipani Ashram", time: "1.5 hrs" }
+        ]
+      },
+      {
+        step: 5, dateKey: "29 Jan", dateDay: "Fri, 29 Jan → Sat, 30 Jan",
+        startISO: "2027-01-29T20:20:00", endISO: "2027-01-30T09:45:00",
+        cityLabel: "On Train: Ujjain → Jaipur",
+        arriveHighlight: "Arrives Jaipur Jn at 09:45 AM (Sat, 30 Jan)",
+        startTime: "20:20", endTime: "09:45", mode: "TRAIN", category: "train",
+        title: "BPL KWP EXP", trainNo: "19712",
+        ticketType: "IRCTC Reserved Sleeper (SL)", ticketCost: "~₹340 / person (₹1,020 for 3)",
+        departure: "Ujjain Jn (UJN) • 20:20", arrival: "Jaipur Jn (JP) • 09:45 (+1d)",
+        stationCall: "Reach Ujjain Jn by 19:40 (40m before departure)",
+        localTravel: null,
+        duration: "13h 25m", notes: "RESERVED SL", urgent: false, spots: []
+      },
+      {
+        step: 6, dateKey: "30 Jan", dateDay: "Sat, 30 Jan",
+        startISO: "2027-01-30T09:45:00", endISO: "2027-01-31T05:50:00",
+        cityLabel: "Jaipur (Pink City)",
+        arriveHighlight: "Arrive Jaipur at 09:45 AM • Sightseeing till 20:00",
+        startTime: "09:45", endTime: "05:50", mode: "STAY", category: "stay_darshan",
+        title: "Jaipur Sightseeing & Overnight Stay", trainNo: null,
+        ticketType: "Budget Hotel Stay", ticketCost: "~₹1,200 (1 Night Room for 3)",
+        departure: "Jaipur • 09:45 (30 Jan)", arrival: "Jaipur Jn • 05:50 (31 Jan)",
+        stationCall: "Wake up 04:45 → Reach Jaipur Jn by 05:15 sharp",
+        localTravel: {
+          mode: "Uber Go / Ola Mini + Jaipur Metro + Rapido",
+          cost3Pax: "₹700 – ₹950 total (for 3 pax)",
+          tip: "Take Jaipur Metro / Low-floor AC Bus to Hawa Mahal; book 1 Uber/Ola Mini (split by 3) up to Amer Fort."
+        },
+        duration: "20h 05m", notes: "Use Uber/Ola split by 3 for Amer Fort circuit", urgent: false,
+        spots: [
+          { name: "Amer Fort & Jal Mahal (Photo Stop)", time: "3 hrs" },
+          { name: "Hawa Mahal & City Palace / Jantar Mantar", time: "2.5 hrs" },
+          { name: "Birla Mandir & Johari Bazaar Evening", time: "2 hrs" }
+        ]
+      },
+      {
+        step: 7, dateKey: "31 Jan", dateDay: "Sun, 31 Jan",
+        startISO: "2027-01-31T05:50:00", endISO: "2027-01-31T10:20:00",
+        cityLabel: "On Train: Jaipur → Agra",
+        arriveHighlight: "Arrives Agra Fort (AF) at 10:20 AM",
+        startTime: "05:50", endTime: "10:20", mode: "TRAIN", category: "train",
+        title: "UDZ KURJ EXP", trainNo: "19666",
+        ticketType: "IRCTC Reserved SL / General", ticketCost: "~₹190 SL / ₹105 Gen per person",
+        departure: "Jaipur Jn (JP) • 05:50", arrival: "Agra Fort (AF) • 10:20",
+        stationCall: "Reach Jaipur Jn by 05:15 (35m before departure)",
+        localTravel: null,
+        duration: "4h 30m", notes: "RESERVED / GENERAL", urgent: false, spots: []
+      },
+      {
+        step: 8, dateKey: "31 Jan", dateDay: "Sun, 31 Jan",
+        startISO: "2027-01-31T10:20:00", endISO: "2027-01-31T18:30:00",
+        cityLabel: "Agra → Mathura Transfer",
+        arriveHighlight: "Arrive Agra at 10:20 AM • Reach Mathura 18:30",
+        startTime: "10:20", endTime: "18:30", mode: "DARSHAN", category: "stay_darshan",
+        title: "Agra Sightseeing & Bus to Mathura", trainNo: null,
+        ticketType: "Cloakroom + UPSRTC Bus", ticketCost: "~₹240 total (Bus ₹80/pax)",
+        departure: "Agra Fort • 10:20", arrival: "Mathura • 18:30 (Bus at 17:00)",
+        stationCall: "Leave Taj Mahal area by 16:30 → Board Mathura Bus at 17:00",
+        localTravel: {
+          mode: "Ola Auto / Uber Auto + UPSRTC Bus to Mathura",
+          cost3Pax: "₹450 – ₹550 total (including Mathura bus)",
+          tip: "Agra Fort is 2 km from Taj Mahal — book 1 Ola/Uber Auto (₹80–₹100 for 3) instead of tourist taxis."
+        },
+        duration: "8h 10m", notes: "Keep luggage in Agra station cloakroom", urgent: false,
+        spots: [
+          { name: "Taj Mahal (Book online ticket to skip queue)", time: "2.5 – 3 hrs" },
+          { name: "Agra Fort & Local Petha Shopping", time: "2 hrs" }
+        ]
+      },
+      {
+        step: 9, dateKey: "31 Jan", dateDay: "Sun, 31 Jan → Mon, 01 Feb",
+        startISO: "2027-01-31T18:30:00", endISO: "2027-02-01T06:25:00",
+        cityLabel: "Mathura (Krishna Janmabhoomi)",
+        arriveHighlight: "Arrive Mathura at 18:30 • Evening Darshan & Stay",
+        startTime: "18:30", endTime: "06:25", mode: "STAY", category: "stay_darshan",
+        title: "Mathura Evening Darshan & Stay", trainNo: null,
+        ticketType: "Budget Hotel / Dharamshala", ticketCost: "~₹1,000 (1 Night Room for 3)",
+        departure: "Mathura • 18:30 (31 Jan)", arrival: "Mathura Jn • 06:25 (01 Feb)",
+        stationCall: "Reach Mathura Jn by 05:50 for Karnataka Express",
+        localTravel: {
+          mode: "E-Rickshaw & Shared Auto",
+          cost3Pax: "₹150 – ₹250 total (for 3 pax)",
+          tip: "E-rickshaws charge ₹15–₹20 per person between Station, Janmabhoomi & Vishram Ghat."
+        },
+        duration: "11h 55m", notes: "Stay near Mathura Jn / Janmabhoomi", urgent: false,
+        spots: [
+          { name: "Shri Krishna Janmabhoomi Temple", time: "1.5 hrs" },
+          { name: "Dwarkadhish Temple & Vishram Ghat", time: "1 hr" }
+        ]
+      },
+      {
+        step: 10, dateKey: "01 Feb", dateDay: "Mon, 01 Feb",
+        startISO: "2027-02-01T06:25:00", endISO: "2027-02-01T08:33:00",
+        cityLabel: "On Train: Mathura → Delhi",
+        arriveHighlight: "Arrives Hazrat Nizamuddin (NZM) at 08:33 AM",
+        startTime: "06:25", endTime: "08:33", mode: "TRAIN", category: "train",
+        title: "KARNATAKA EXP", trainNo: "12627",
+        ticketType: "General / Unreserved", ticketCost: "~₹65 / person (₹195 for 3)",
+        departure: "Mathura Jn (MTJ) • 06:25", arrival: "Hazrat Nizamuddin (NZM) • 08:33",
+        stationCall: "Reach Mathura Jn by 05:50 (35m before departure)",
+        localTravel: null,
+        duration: "2h 08m", notes: "GENERAL / SL", urgent: false, spots: []
+      },
+      {
+        step: 11, dateKey: "01 Feb", dateDay: "Mon, 01 Feb → Tue, 02 Feb",
+        startISO: "2027-02-01T08:33:00", endISO: "2027-02-02T22:30:00",
+        cityLabel: "New Delhi (2 Days)",
+        arriveHighlight: "Arrive Delhi at 08:33 AM (01 Feb) • 2 Full Days",
+        startTime: "08:33", endTime: "22:30", mode: "STAY", category: "stay_darshan",
+        title: "Delhi Sightseeing & Stay", trainNo: null,
+        ticketType: "Hotel Stay (1 Night)", ticketCost: "~₹1,500 (Room for 3)",
+        departure: "Nizamuddin • 08:33 (01 Feb)", arrival: "Delhi Sarai Rohilla • 22:30 (02 Feb)",
+        stationCall: "Leave hotel by 21:00 → Reach Delhi Sarai Rohilla (DEE) by 21:45",
+        localTravel: {
+          mode: "Delhi Metro Tourist Card + Rapido / Uber Auto",
+          cost3Pax: "₹650 – ₹850 total (for 2 days, 3 pax)",
+          tip: "Delhi Metro is cheapest & fastest (₹20–₹50/ride); use Uber/Ola Auto only for last-mile station drops."
+        },
+        duration: "~38h", notes: "Use Delhi Metro for fast sightseeing", urgent: false,
+        spots: [
+          { name: "Akshardham Temple (Closed Mondays — visit Tue 02 Feb)", time: "3 – 4 hrs" },
+          { name: "India Gate, Kartavya Path & Lotus Temple", time: "3 hrs" },
+          { name: "Red Fort, Jama Masjid & Qutub Minar", time: "3.5 hrs" }
+        ]
+      },
+      {
+        step: 12, dateKey: "02 Feb", dateDay: "Tue, 02 Feb → Wed, 03 Feb",
+        startISO: "2027-02-02T22:30:00", endISO: "2027-02-03T07:10:00",
+        cityLabel: "On Train: Delhi → Jammu",
+        arriveHighlight: "Arrives Jammu Tawi (JAT) at 07:10 AM (Wed, 03 Feb)",
+        startTime: "22:30", endTime: "07:10", mode: "TRAIN", category: "train",
+        title: "JAT DURONTO EXP", trainNo: "12265",
+        ticketType: "IRCTC Urgent Reserved SL / 2S", ticketCost: "SL ₹565 (₹1,695 for 3) / 2S ₹375",
+        departure: "Delhi Sarai Rohilla (DEE) • 22:30", arrival: "Jammu Tawi (JAT) • 07:10 (+1d)",
+        stationCall: "Reach Delhi Sarai Rohilla (DEE) by 21:45 (45m early)",
+        localTravel: null,
+        duration: "8h 40m", notes: "RESERVED SL ₹565 / 2S ₹375", urgent: true, spots: []
+      },
+      {
+        step: 13, dateKey: "03 Feb", dateDay: "Wed, 03 Feb",
+        startISO: "2027-02-03T08:30:00", endISO: "2027-02-03T11:50:00",
+        cityLabel: "On Train: Jammu → Katra",
+        arriveHighlight: "Arrives S M V D Katra at 11:50 AM",
+        startTime: "08:30", endTime: "11:50", mode: "TRAIN", category: "train",
+        title: "JBP SVDK EXP", trainNo: "11449",
+        ticketType: "General / Unreserved", ticketCost: "~₹45 / person (₹135 for 3)",
+        departure: "Jammu Tawi (JAT) • 08:30", arrival: "S M V D Katra (SVDK) • 11:50",
+        stationCall: "Same station transfer at Jammu Tawi (1h 20m buffer)",
+        localTravel: null,
+        duration: "3h 20m", notes: "GENERAL", urgent: false, spots: []
+      },
+      {
+        step: 14, dateKey: "03 Feb", dateDay: "Wed, 03 Feb → Thu, 05 Feb",
+        startISO: "2027-02-03T11:50:00", endISO: "2027-02-05T16:40:00",
+        cityLabel: "Katra & Vaishno Devi Bhawan",
+        arriveHighlight: "Arrive Katra at 11:50 AM (03 Feb) • 2 Nights Yatra",
+        startTime: "11:50", endTime: "16:40", mode: "STAY", category: "stay_darshan",
+        title: "Katra Stay & Vaishno Devi Yatra", trainNo: null,
+        ticketType: "Katra Hotel / Shrine Dorm", ticketCost: "~₹2,400 (2 Nights for 3)",
+        departure: "Katra • 11:50 (03 Feb)", arrival: "Katra (SVDK) • 16:40 (05 Feb)",
+        stationCall: "Return to Katra hotel by 14:30 → Reach SVDK Station by 15:55",
+        localTravel: {
+          mode: "Katras Auto to Banganga + Bhairavnath Ropeway",
+          cost3Pax: "₹450 – ₹600 total (Auto ₹100 + Ropeway ₹100/pax)",
+          tip: "Ola/Uber don't operate in Katra; fixed-rate Katra Auto from Station to Banganga costs ₹80–₹100 total."
+        },
+        duration: "~52h 50m", notes: "Collect RFID Yatra Card at Katra counter", urgent: false,
+        spots: [
+          { name: "Banganga to Bhawan Trek (13 km one-way)", time: "5 – 6 hrs" },
+          { name: "Mata Vaishno Devi Darshan & Ardhkuwari", time: "2 – 3 hrs" },
+          { name: "Bhairavnath Temple (Ropeway) & Return Trek", time: "5 – 6 hrs" }
+        ]
+      },
+      {
+        step: 15, dateKey: "05 Feb", dateDay: "Thu, 05 Feb → Fri, 06 Feb",
+        startISO: "2027-02-05T16:40:00", endISO: "2027-02-06T06:55:00",
+        cityLabel: "On Train: Katra → Haridwar",
+        arriveHighlight: "Arrives Haridwar Jn (HW) at 06:55 AM (Fri, 06 Feb)",
+        startTime: "16:40", endTime: "06:55", mode: "TRAIN", category: "train",
+        title: "HEMKUNT EXPRESS", trainNo: "14610",
+        ticketType: "IRCTC Urgent Reserved SL", ticketCost: "₹395 / person (₹1,185 for 3)",
+        departure: "S M V D Katra (SVDK) • 16:40", arrival: "Haridwar Jn (HW) • 06:55 (+1d)",
+        stationCall: "Reach S M V D Katra Station by 15:55 (45m early)",
+        localTravel: null,
+        duration: "14h 15m", notes: "RESERVED SL ₹395", urgent: true, spots: []
+      },
+      {
+        step: 16, dateKey: "06 Feb", dateDay: "Fri, 06 Feb",
+        startISO: "2027-02-06T06:55:00", endISO: "2027-02-06T23:43:00",
+        cityLabel: "Haridwar & Rishikesh",
+        arriveHighlight: "Arrive Haridwar at 06:55 AM • Full Day till 23:43",
+        startTime: "06:55", endTime: "23:43", mode: "DARSHAN", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Haridwar & Rishikesh Darshan", trainNo: null,
+        ticketType: "Day-Room Booking (8h+)", ticketCost: "~₹800 (1 Fresh-up Day Room)",
+        departure: "Haridwar • 06:55", arrival: "Haridwar Jn • 23:43",
+        stationCall: "Finish dinner by 22:15 → Reach Haridwar Jn by 23:00",
+        localTravel: {
+          mode: "Shared Vikram Auto + Rishikesh Roadways Bus",
+          cost3Pax: "₹450 – ₹600 total (for 3 pax)",
+          tip: "Take Haridwar–Rishikesh bus (₹45/pax) & Vikram shared autos (₹20/pax) instead of private cabs."
+        },
+        duration: "16h 48m", notes: "Book 1 Day-Room near Haridwar Jn for fresh-up", urgent: false,
+        spots: [
+          { name: "Rishikesh: Ram Jhula, Laxman Jhula & Parmarth Niketan", time: "4 – 5 hrs" },
+          { name: "Mansa Devi & Chandi Devi Temple (Ropeway)", time: "3 hrs" },
+          { name: "Har Ki Pauri Evening Ganga Aarti (18:00)", time: "2 hrs" }
+        ]
+      },
+      {
+        step: 17, dateKey: "06 Feb", dateDay: "Fri, 06 Feb → Sat, 07 Feb",
+        startISO: "2027-02-06T23:43:00", endISO: "2027-02-07T08:00:00",
+        cityLabel: "On Train: Haridwar → Lucknow",
+        arriveHighlight: "Arrives Lucknow Jn (LKO) at 08:00 AM (Sat, 07 Feb)",
+        startTime: "23:43", endTime: "08:00", mode: "TRAIN", category: "train",
+        title: "UPASANA EXPRESS", trainNo: "13036",
+        ticketType: "IRCTC Urgent Reserved SL", ticketCost: "₹400 / person (₹1,200 for 3)",
+        departure: "Haridwar Jn (HW) • 23:43", arrival: "Lucknow Jn (LKO) • 08:00 (+1d)",
+        stationCall: "Reach Haridwar Jn by 23:00 (43m early)",
+        localTravel: null,
+        duration: "8h 17m", notes: "RESERVED SL ₹400", urgent: true, spots: []
+      },
+      {
+        step: 18, dateKey: "07 Feb", dateDay: "Sat, 07 Feb",
+        startISO: "2027-02-07T08:00:00", endISO: "2027-02-07T21:00:00",
+        cityLabel: "Lucknow (City of Nawabs)",
+        arriveHighlight: "Arrive Lucknow at 08:00 AM • Sightseeing till 21:00",
+        startTime: "08:00", endTime: "21:00", mode: "DARSHAN", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Lucknow Sightseeing", trainNo: null,
+        ticketType: "Day-Room Booking (8h+)", ticketCost: "~₹800 (Room near Charbagh)",
+        departure: "Lucknow • 08:00", arrival: "Lucknow Jn • 21:00",
+        stationCall: "Finish dinner by 19:45 → Reach Lucknow Jn by 20:15",
+        localTravel: {
+          mode: "Lucknow Metro + Ola Auto / Uber Go",
+          cost3Pax: "₹450 – ₹600 total (for 3 pax)",
+          tip: "Charbagh Metro connects directly to Hazratganj; use 1 Uber/Ola Auto (₹120 split by 3) for Imambara."
+        },
+        duration: "13h 00m", notes: "Book Day-Room near Charbagh Station", urgent: false,
+        spots: [
+          { name: "Bara Imambara, Bhool Bhulaiya & Rumi Darwaza", time: "3 hrs" },
+          { name: "Chota Imambara & British Residency", time: "2 hrs" },
+          { name: "Ambedkar Memorial Park & Hazratganj Market", time: "2.5 hrs" }
+        ]
+      },
+      {
+        step: 19, dateKey: "07 Feb", dateDay: "Sat, 07 Feb",
+        startISO: "2027-02-07T21:00:00", endISO: "2027-02-07T23:45:00",
+        cityLabel: "On Train: Lucknow → Ayodhya",
+        arriveHighlight: "Arrives Ayodhya Cantt (AYC) at 23:45 (11:45 PM)",
+        startTime: "21:00", endTime: "23:45", mode: "TRAIN", category: "train",
+        title: "KAMAKHYA EXP", trainNo: "15667",
+        ticketType: "General / Unreserved", ticketCost: "~₹65 / person (₹195 for 3)",
+        departure: "Lucknow Jn (LKO) • 21:00", arrival: "Ayodhya Cantt (AYC) • 23:45",
+        stationCall: "Reach Lucknow Jn by 20:15 (45m early for General)",
+        localTravel: null,
+        duration: "2h 45m", notes: "UNRESERVED / GENERAL", urgent: false, spots: []
+      },
+      {
+        step: 20, dateKey: "08 Feb", dateDay: "Sun, 08 Feb",
+        startISO: "2027-02-07T23:45:00", endISO: "2027-02-09T00:55:00",
+        cityLabel: "Ayodhya Dham",
+        arriveHighlight: "Arrive Ayodhya at 23:45 (07 Feb) • Full Day 08 Feb",
+        startTime: "23:45", endTime: "00:55", mode: "STAY", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Ayodhya Stay & Ram Mandir Darshan", trainNo: null,
+        ticketType: "Hotel Booking (1 Night + Day)", ticketCost: "~₹1,500 (Room for 3)",
+        departure: "Ayodhya • 23:45 (07 Feb)", arrival: "Ayodhya Cantt • 00:55 (09 Feb)",
+        stationCall: "Checkout & reach Ayodhya Cantt (AYC) by 00:10 (Midnight)",
+        localTravel: {
+          mode: "Pink E-Bus + Shared E-Rickshaw / Ola Auto",
+          cost3Pax: "₹350 – ₹450 total (for 3 pax)",
+          tip: "Ayodhya Cantt to Ram Mandir is 9 km — take EV Bus (₹20/pax) or 1 Ola Auto (₹150 split by 3)."
+        },
+        duration: "~25h 10m", notes: "Book Hotel for 07 Feb Night + 08 Feb Day", urgent: false,
+        spots: [
+          { name: "Shri Ram Janmabhoomi Mandir Darshan", time: "2.5 – 3 hrs" },
+          { name: "Hanuman Garhi & Kanak Bhawan", time: "2 hrs" },
+          { name: "Saryu Ghat Evening Aarti & Ram Ki Paidi", time: "2 hrs" }
+        ]
+      },
+      {
+        step: 21, dateKey: "09 Feb", dateDay: "Tue, 09 Feb",
+        startISO: "2027-02-09T00:55:00", endISO: "2027-02-09T06:15:00",
+        cityLabel: "On Train: Ayodhya → Varanasi",
+        arriveHighlight: "Arrives Varanasi Jn (BSB) at 06:15 AM (Tue, 09 Feb)",
+        startTime: "00:55", endTime: "06:15", mode: "TRAIN", category: "train",
+        title: "GTNR CPR EXPRESS", trainNo: "15054",
+        ticketType: "IRCTC Reserved SL / Gen", ticketCost: "~₹175 SL / ₹95 Gen per person",
+        departure: "Ayodhya Cantt (AYC) • 00:55", arrival: "Varanasi Jn (BSB) • 06:15",
+        stationCall: "Reach Ayodhya Cantt by 00:10 (Book IRCTC for 09 Feb)",
+        localTravel: null,
+        duration: "5h 20m", notes: "RESERVED / GENERAL (Book for 09 Feb)", urgent: false, spots: []
+      },
+      {
+        step: 22, dateKey: "09 Feb", dateDay: "Tue, 09 Feb",
+        startISO: "2027-02-09T06:15:00", endISO: "2027-02-10T02:20:00",
+        cityLabel: "Varanasi (Kashi)",
+        arriveHighlight: "Arrive Varanasi at 06:15 AM • Full Day + Ganga Aarti",
+        startTime: "06:15", endTime: "02:20", mode: "STAY", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Varanasi Darshan & Ganga Aarti", trainNo: null,
+        ticketType: "Hotel Booking (20h+ Stay)", ticketCost: "~₹1,500 (Room for 3)",
+        departure: "Varanasi • 06:15 (09 Feb)", arrival: "Varanasi Jn • 02:20 (10 Feb)",
+        stationCall: "Leave hotel by 01:15 → Reach Varanasi Jn (BSB) by 01:40",
+        localTravel: {
+          mode: "Ola Auto / Rapido + Shared E-Rickshaw",
+          cost3Pax: "₹500 – ₹650 total (for 3 pax)",
+          tip: "Use 1 Ola/Uber Auto (₹180 split by 3) to Sarnath; walk/e-rickshaw (₹20/pax) in Godowlia & Ghats."
+        },
+        duration: "~20h 05m", notes: "Book Hotel near Godowlia / Varanasi Jn", urgent: false,
+        spots: [
+          { name: "Kashi Vishwanath Corridor & Annapurna Temple", time: "2.5 – 3 hrs" },
+          { name: "Sarnath (Dhamek Stupa & Museum)", time: "2.5 hrs" },
+          { name: "Dashashwamedh Ghat Ganga Aarti & Boat Ride", time: "2 hrs" },
+          { name: "Kal Bhairav & Sankat Mochan Hanuman Temple", time: "2 hrs" }
+        ]
+      },
+      {
+        step: 23, dateKey: "10 Feb", dateDay: "Wed, 10 Feb",
+        startISO: "2027-02-10T02:20:00", endISO: "2027-02-10T09:50:00",
+        cityLabel: "On Train: Varanasi → Nalanda",
+        arriveHighlight: "Arrives Nalanda (NLD) at 09:50 AM (Wed, 10 Feb)",
+        startTime: "02:20", endTime: "09:50", mode: "TRAIN", category: "train",
+        title: "SHRAMJIVI EXP", trainNo: "12392",
+        ticketType: "IRCTC Urgent Reserved SL", ticketCost: "₹400 / person (₹1,200 for 3)",
+        departure: "Varanasi Jn (BSB) • 02:20", arrival: "Nalanda (NLD) • 09:50",
+        stationCall: "Reach Varanasi Jn by 01:40 (Book IRCTC for 10 Feb)",
+        localTravel: null,
+        duration: "7h 30m", notes: "RESERVED SL ₹400×3 = ₹1,200", urgent: true, spots: []
+      },
+      {
+        step: 24, dateKey: "10 Feb", dateDay: "Wed, 10 Feb",
+        startISO: "2027-02-10T09:50:00", endISO: "2027-02-10T20:30:00",
+        cityLabel: "Nalanda & Rajgir (→ Gaya)",
+        arriveHighlight: "Arrive Nalanda at 09:50 AM • Reach Bodh Gaya 20:30",
+        startTime: "09:50", endTime: "20:30", mode: "DARSHAN", category: "stay_darshan", postKatraStay: "freshup_6_8h",
+        title: "Nalanda + Rajgir Mix (Skip Safari)", trainNo: null,
+        ticketType: "6–8h Fresh-up Room", ticketCost: "~₹600 (Fresh-up Room)",
+        departure: "Nalanda • 09:50", arrival: "Bodh Gaya • 20:30 (Bus from Rajgir 18:00)",
+        stationCall: "Board Gaya Bus/Cab from Rajgir Stand by 18:00 sharp",
+        localTravel: {
+          mode: "Shared Auto / Tanga + Rajgir–Gaya Bus",
+          cost3Pax: "₹450 – ₹550 total (for 3 pax)",
+          tip: "Nalanda to Rajgir is 15 km by shared auto (₹30/pax); catch direct Govt/Private bus from Rajgir to Gaya at 18:00."
+        },
+        duration: "~8h 10m", notes: "Book 1 Fresh-up Room in Rajgir/Nalanda", urgent: false,
+        spots: [
+          { name: "Nalanda University Ancient Ruins & Museum", time: "2 hrs" },
+          { name: "Rajgir Vishwa Shanti Stupa (Ropeway) & Gridhakuta", time: "2.5 hrs" },
+          { name: "Brahmakund Hot Springs & Venu Vana", time: "1.5 hrs" }
+        ]
+      },
+      {
+        step: 25, dateKey: "11 Feb", dateDay: "Thu, 11 Feb",
+        startISO: "2027-02-10T20:30:00", endISO: "2027-02-12T00:00:00",
+        cityLabel: "Bodh Gaya & Gaya Ji",
+        arriveHighlight: "Arrive Bodh Gaya at 20:30 (10 Feb) • Full Day 11 Feb",
+        startTime: "20:30", endTime: "00:00", mode: "STAY", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Bodh Gaya & Gaya Sightseeing", trainNo: null,
+        ticketType: "Hotel Booking (1 Night + Day)", ticketCost: "~₹1,200 (Room for 3)",
+        departure: "Bodh Gaya • 20:30 (10 Feb)", arrival: "Gaya Jn • 00:00 (12 Feb)",
+        stationCall: "Finish dinner in Gaya by 23:30 → Reach Gaya Jn by 00:45",
+        localTravel: {
+          mode: "Shared Auto (Bodh Gaya ↔ Gaya) + E-Rickshaw",
+          cost3Pax: "₹350 – ₹450 total (for 3 pax)",
+          tip: "Walk/E-rickshaw inside Bodh Gaya (₹20/pax); Shared Auto to Gaya Vishnupad & Station costs ₹30/pax."
+        },
+        duration: "~27h 30m", notes: "Book Hotel in Bodh Gaya (10 Feb Night + 11 Feb)", urgent: false,
+        spots: [
+          { name: "Mahabodhi Temple & Sacred Bodhi Tree", time: "2.5 hrs" },
+          { name: "80-ft Great Buddha Statue & International Monasteries", time: "2.5 hrs" },
+          { name: "Vishnupad Temple & Mangla Gauri (Gaya City)", time: "2.5 hrs" }
+        ]
+      },
+      {
+        step: 26, dateKey: "12 Feb", dateDay: "Fri, 12 Feb",
+        startISO: "2027-02-12T01:40:00", endISO: "2027-02-12T05:05:00",
+        cityLabel: "On Train: Gaya → Asansol",
+        arriveHighlight: "Arrives Asansol Jn (ASN) at 05:05 AM",
+        startTime: "01:40", endTime: "05:05", mode: "TRAIN", category: "train",
+        title: "NETAJI EXPRESS", trainNo: "12312",
+        ticketType: "IRCTC Reserved SL", ticketCost: "~₹230 / person (₹690 for 3)",
+        departure: "Gaya Jn (GAYA) • 01:40", arrival: "Asansol Jn (ASN) • 05:05",
+        stationCall: "Reach Gaya Jn by 00:55 (Book IRCTC for 12 Feb)",
+        localTravel: null,
+        duration: "3h 25m", notes: "RESERVED SL (Alt: Kolkata Exp 13152 at 01:55)", urgent: false, spots: []
+      },
+      {
+        step: 27, dateKey: "12 Feb", dateDay: "Fri, 12 Feb",
+        startISO: "2027-02-12T07:30:00", endISO: "2027-02-12T09:45:00",
+        cityLabel: "On Train: Asansol → Deoghar",
+        arriveHighlight: "Arrives Jasidih Jn / Deoghar at 09:45 AM",
+        startTime: "07:30", endTime: "09:45", mode: "TRAIN", category: "train",
+        title: "ASANSOL JASIDIH MEMU", trainNo: "63561",
+        ticketType: "UTS General Ticket", ticketCost: "~₹30 / person (₹90 for 3)",
+        departure: "Asansol Jn (ASN) • 07:30", arrival: "Jasidih Jn / Deoghar (JSME) • 09:45",
+        stationCall: "Buy UTS General Ticket at Asansol Jn by 07:00",
+        localTravel: null,
+        duration: "2h 15m", notes: "GENERAL (UTS ₹25–30)", urgent: false, spots: []
+      },
+      {
+        step: 28, dateKey: "12 Feb", dateDay: "Fri, 12 Feb",
+        startISO: "2027-02-12T09:45:00", endISO: "2027-02-12T22:30:00",
+        cityLabel: "Deoghar (Baidyanath Dham)",
+        arriveHighlight: "Arrive Deoghar at 09:45 AM • Darshan till 22:30",
+        startTime: "09:45", endTime: "22:30", mode: "DARSHAN", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Deoghar (Baba Baidyanath) Darshan", trainNo: null,
+        ticketType: "Day-Room Booking (8h+)", ticketCost: "~₹800 (Fresh-up Room)",
+        departure: "Jasidih • 09:45", arrival: "Jasidih Jn • 22:30",
+        stationCall: "Finish dinner in Deoghar by 22:00 → Reach Jasidih Jn by 00:15",
+        localTravel: {
+          mode: "Shared Auto (Jasidih ↔ Deoghar) + Toto E-Rickshaw",
+          cost3Pax: "₹350 – ₹450 total (for 3 pax)",
+          tip: "Jasidih Jn to Baidyanath Temple is 7 km; Shared Auto costs ₹25/pax & local Toto ₹15/pax."
+        },
+        duration: "~12h 45m", notes: "Book Day-Room near Baidyanath Temple", urgent: false,
+        spots: [
+          { name: "Baba Baidyanath Jyotirlinga Temple Darshan", time: "2.5 – 3.5 hrs" },
+          { name: "Naulakha Mandir & Satsang Ashram", time: "1.5 hrs" },
+          { name: "Trikut / Tapovan Hills & Nandan Pahar", time: "2.5 hrs" }
+        ]
+      },
+      {
+        step: 29, dateKey: "13 Feb", dateDay: "Sat, 13 Feb",
+        startISO: "2027-02-13T01:07:00", endISO: "2027-02-13T19:30:00",
+        cityLabel: "On Train: Deoghar → Raipur",
+        arriveHighlight: "Arrives Raipur Jn (R) at 19:30 (07:30 PM)",
+        startTime: "01:07", endTime: "19:30", mode: "TRAIN", category: "train",
+        title: "SOUTH BIHAR EXPRESS", trainNo: "13288",
+        ticketType: "IRCTC Urgent Reserved SL", ticketCost: "~₹460 / person (₹1,380 for 3)",
+        departure: "Jasidih Jn (JSME) • 01:07", arrival: "Raipur Jn (R) • 19:30",
+        stationCall: "Reach Jasidih Jn (JSME) by 00:20 (Book IRCTC for 13 Feb)",
+        localTravel: null,
+        duration: "18h 23m", notes: "RESERVED SL (Book for 13 Feb)", urgent: true, spots: []
+      },
+      {
+        step: 30, dateKey: "13 Feb", dateDay: "Sat, 13 Feb → Sun, 14 Feb",
+        startISO: "2027-02-13T19:30:00", endISO: "2027-02-14T22:40:00",
+        cityLabel: "Raipur (Chhattisgarh)",
+        arriveHighlight: "Arrive Raipur at 19:30 (13 Feb) • Full Day 14 Feb",
+        startTime: "19:30", endTime: "22:40", mode: "STAY", category: "stay_darshan", postKatraStay: "hotel_8h",
+        title: "Raipur Stay & Full Day Sightseeing", trainNo: null,
+        ticketType: "Hotel Booking (1 Night + Day)", ticketCost: "~₹1,200 (Room for 3)",
+        departure: "Raipur • 19:30 (13 Feb)", arrival: "Raipur Jn • 22:40 (14 Feb)",
+        stationCall: "Sightseeing ends 18:30 → Dinner 20:30 → Reach Raipur Jn 21:55",
+        localTravel: {
+          mode: "Nava Raipur BRTS Bus + Ola / Uber Mini",
+          cost3Pax: "₹650 – ₹850 total (for 3 pax)",
+          tip: "Take AC BRTS City Bus from Raipur Jn to Nava Raipur Jungle Safari (₹35/pax); split 1 Ola/Uber for city spots."
+        },
+        duration: "~27h 10m", notes: "Book Hotel near Raipur Jn (13 Feb Night + 14 Feb)", urgent: false,
+        spots: [
+          { name: "Nandanvan Jungle Safari (Nava Raipur • 09:00–12:00)", time: "3 hrs" },
+          { name: "Purkhouti Muktangan Cultural Park (12:15–13:30)", time: "1.5 hrs" },
+          { name: "Mahant Ghasidas Museum (Closes 17:00)", time: "1.5 hrs" },
+          { name: "Urja Park & Marine Drive (Telibandha Lake)", time: "1.5 hrs" }
+        ]
+      },
+      {
+        step: 31, dateKey: "14 Feb", dateDay: "Sun, 14 Feb → Mon, 15 Feb",
+        startISO: "2027-02-14T22:40:00", endISO: "2027-02-15T04:10:00",
+        cityLabel: "On Train: Raipur → Nagpur",
+        arriveHighlight: "Arrives Nagpur Jn (NGP) at 04:10 AM (Mon, 15 Feb)",
+        startTime: "22:40", endTime: "04:10", mode: "TRAIN", category: "train",
+        title: "SHIVNATH EXPRESS", trainNo: "18239",
+        ticketType: "IRCTC Urgent Reserved SL", ticketCost: "~₹230 / person (₹690 for 3)",
+        departure: "Raipur Jn (R) • 22:40", arrival: "Nagpur Jn (NGP) • 04:10 (+1d)",
+        stationCall: "Reach Raipur Jn by 21:55 (45m early)",
+        localTravel: null,
+        duration: "5h 30m", notes: "RESERVED SL (Alt: Samarsata 12152 at 20:20)", urgent: true, spots: []
+      },
+      {
+        step: 32, dateKey: "15 Feb", dateDay: "Mon, 15 Feb",
+        startISO: "2027-02-15T06:00:00", endISO: "2027-02-15T10:00:00",
+        cityLabel: "Nagpur → Yavatmal (Home)",
+        arriveHighlight: "Reach Home Yavatmal by 10:00 AM!",
+        startTime: "06:00", endTime: "10:00", mode: "BUS", category: "stay_darshan",
+        title: "Return MSRTC Bus to Yavatmal", trainNo: null,
+        ticketType: "MSRTC ST Bus Ticket", ticketCost: "~₹220 / person (₹660 for 3)",
+        departure: "Nagpur Ganeshpeth Stand • 06:00", arrival: "Yavatmal • 10:00",
+        stationCall: "Take Ola Auto/Rapido from Nagpur Jn at 05:15 → Ganeshpeth Bus Stand",
+        localTravel: {
+          mode: "Ola Auto (Nagpur Jn → Ganeshpeth) + MSRTC Bus",
+          cost3Pax: "₹730 total (Auto ₹70 + Bus ₹660)",
+          tip: "Ganeshpeth Bus Stand is 2.5 km from Nagpur Jn — 1 Ola Auto (₹70 for 3) takes 10 mins."
+        },
+        duration: "4h 00m", notes: "Tour Successfully Completed!", urgent: false, spots: []
+      }
+    ];
+
+    function getActiveClock() {
+      return simulatedDate ? new Date(simulatedDate) : new Date();
+    }
+
+    function updateLiveLocationBanner() {
+      const now = getActiveClock();
+      const tripStart = new Date(itineraryData[0].startISO);
+      const tripEnd = new Date(itineraryData[itineraryData.length - 1].endISO);
+
+      if (now < tripStart) {
+        currentLiveDateKey = '27 Jan';
+        return;
+      }
+
+      if (now > tripEnd) {
+        currentLiveDateKey = '15 Feb';
+        return;
+      }
+
+      let activeItem = itineraryData.find(item => now >= new Date(item.startISO) && now <= new Date(item.endISO));
+      if (!activeItem) {
+        activeItem = itineraryData.find(item => new Date(item.startISO) > now) || itineraryData[0];
+      }
+      currentLiveDateKey = activeItem.dateKey;
+    }
+
+    function jumpToLiveDay() {
+      selectDate(currentLiveDateKey);
+    }
+
+    function toggleSimModal(show) {
+      const modal = document.getElementById('simModal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function quickSim(isoStr) {
+      document.getElementById('simDateTimeInput').value = isoStr;
+      applySimulatedTime();
+    }
+
+    function applySimulatedTime() {
+      const val = document.getElementById('simDateTimeInput').value;
+      if (val) {
+        simulatedDate = new Date(val);
+        updateLiveLocationBanner();
+        selectDate(currentLiveDateKey);
+        toggleSimModal(false);
+      }
+    }
+
+    function resetRealClock() {
+      simulatedDate = null;
+      updateLiveLocationBanner();
+      renderDateStrip();
+      renderTimeline();
+      toggleSimModal(false);
+    }
+
+    function renderDateStrip() {
+      const strip = document.getElementById('dateStrip');
+      strip.innerHTML = calendarDates.map(d => {
+        const isActive = selectedDateKey === d.key;
+        const isLiveDay = d.key === currentLiveDateKey && d.key !== 'ALL';
+        return `
+          <button
+            onclick="selectDate('${d.key}')"
+            class="relative shrink-0 w-12 py-2 rounded-2xl flex flex-col items-center justify-center transition cursor-pointer ${
+              isActive
+                ? 'bg-blue-50 text-blue-800 ring-2 ring-blue-600 font-bold'
+                : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+            }"
+          >
+            ${isLiveDay ? `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 absolute top-1.5 right-1.5" title="Current Day"></span>` : ''}
+            <span class="text-[10px] ${isActive ? 'text-blue-600 font-bold' : 'text-slate-400'}">${d.day}</span>
+            <span class="text-sm font-extrabold mt-0.5 ${isActive ? 'text-blue-900 underline decoration-2 underline-offset-4' : 'text-slate-800'}">${d.num}</span>
+            <span class="text-[9px] mt-0.5 ${isActive ? 'text-blue-600 font-semibold' : 'text-slate-400'}">${d.month}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDate(key) {
+      selectedDateKey = key;
+      const dateObj = calendarDates.find(d => d.key === key) || calendarDates[0];
+      document.getElementById('selectedFullDate').textContent = dateObj.full;
+      document.getElementById('selectedDayHeading').textContent = key === 'ALL' ? 'All 20 Days' : `${dateObj.day}, ${dateObj.num} ${dateObj.month}`;
+      renderDateStrip();
+      renderTimeline();
+    }
+
+    function stepDate(delta) {
+      const idx = calendarDates.findIndex(d => d.key === selectedDateKey);
+      const nextIdx = Math.max(0, Math.min(calendarDates.length - 1, idx + delta));
+      selectDate(calendarDates[nextIdx].key);
+    }
+
+    function setTab(tabKey) {
+      activeTab = tabKey;
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isMatch = btn.dataset.tab === tabKey;
+        btn.className = isMatch
+          ? 'nav-btn flex flex-col items-center gap-1 px-2 py-1 text-blue-700 font-bold cursor-pointer'
+          : 'nav-btn flex flex-col items-center gap-1 px-2 py-1 text-slate-400 font-medium cursor-pointer';
+      });
+      renderTimeline();
+    }
+
+    function toggleStepDone(stepNum) {
+      completedSteps[stepNum] = !completedSteps[stepNum];
+      try {
+        localStorage.setItem('bharatDarshanBooked2027', JSON.stringify(completedSteps));
+      } catch (e) {}
+      updateBookedCounter();
+      renderTimeline();
+    }
+
+    function updateBookedCounter() {
+      const count = Object.values(completedSteps).filter(Boolean).length;
+      document.getElementById('bookedCounter').textContent = `${count}/${itineraryData.length}`;
+    }
+
+    function toggleInstallModal(show) {
+      const modal = document.getElementById('installModal');
+      if (show) modal.classList.remove('hidden');
+      else modal.classList.add('hidden');
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      const emptyState = document.getElementById('emptyState');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      const filtered = itineraryData.filter(item => {
+        const matchesDate = selectedDateKey === 'ALL' || item.dateKey === selectedDateKey;
+        const matchesTab =
+          activeTab === 'all' ||
+          (activeTab === 'train' && item.category === 'train') ||
+          (activeTab === 'urgent' && item.urgent) ||
+          (activeTab === 'tickets' && (item.category === 'train' || Boolean(item.postKatraStay) || item.mode === 'STAY')) ||
+          (activeTab === 'sightseeing' && item.spots && item.spots.length > 0);
+
+        const spotsStr = (item.spots || []).map(s => `${s.name} ${s.time}`).join(' ');
+        const localStr = item.localTravel ? `${item.localTravel.mode} ${item.localTravel.cost3Pax} ${item.localTravel.tip}` : '';
+        const stayTag = item.postKatraStay === 'hotel_8h' ? 'hotel booking' : item.postKatraStay === 'freshup_6_8h' ? '6-8h stop fresh-up room' : '';
+        const text = `${item.step} ${item.dateDay} ${item.cityLabel} ${item.arriveHighlight} ${item.mode} ${item.title} ${item.trainNo || ''} ${item.ticketType} ${item.ticketCost} ${item.departure} ${item.arrival} ${item.stationCall} ${item.notes} ${spotsStr} ${localStr} ${stayTag}`.toLowerCase();
+        const matchesSearch = !query || text.includes(query);
+
+        return matchesDate && matchesTab && matchesSearch;
+      });
+
+      document.getElementById('eventCountBadge').textContent = `${filtered.length} Steps`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      container.innerHTML = filtered.map((row, idx) => {
+        const isDone = Boolean(completedSteps[row.step]);
+        const isLast = idx === filtered.length - 1;
+
+        let cardBg = 'bg-[#EDF3FB] border-blue-200/70';
+        if (isDone) cardBg = 'bg-emerald-50/70 border-emerald-200/80 opacity-80';
+        else if (row.urgent) cardBg = 'bg-[#FFF5F5] border-red-200/90';
+        else if (row.postKatraStay === 'hotel_8h') cardBg = 'bg-[#F5F3FF] border-violet-200/80';
+        else if (row.postKatraStay === 'freshup_6_8h') cardBg = 'bg-[#ECFEFF] border-cyan-200/80';
+
+        const modePill = row.mode === 'TRAIN'
+          ? `<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white font-bold text-[10px]">TRAIN</span>`
+          : `<span class="px-2 py-0.5 rounded-md bg-slate-700 text-white font-bold text-[10px]">${row.mode}</span>`;
+
+        const trainNoBadge = row.trainNo
+          ? `<span class="font-mono font-bold text-[11px] px-2 py-0.5 rounded-md bg-white text-slate-800 border border-slate-200 shadow-2xs">#${row.trainNo}</span>`
+          : '';
+
+        const urgentBadge = row.urgent
+          ? `<span class="px-2 py-0.5 rounded-md bg-red-600 text-white font-bold text-[9px] uppercase tracking-wider">URGENT BOOK</span>`
+          : '';
+
+        let stayBadge = '';
+        if (row.postKatraStay === 'hotel_8h') {
+          stayBadge = `<span class="px-2 py-0.5 rounded-md bg-violet-700 text-white font-bold text-[9px] uppercase tracking-wider">HOTEL BOOKING (8H+)</span>`;
+        } else if (row.postKatraStay === 'freshup_6_8h') {
+          stayBadge = `<span class="px-2 py-0.5 rounded-md bg-cyan-700 text-white font-bold text-[9px] uppercase tracking-wider">6–8H FRESH-UP ROOM</span>`;
+        }
+
+        // Arrival Time Banner at the VERY TOP of each card
+        const arriveBannerHtml = row.arriveHighlight
+          ? `<div class="mb-2 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-600 text-white text-[11px] font-extrabold flex items-center gap-1.5 shadow-2xs">
+              <svg class="w-3.5 h-3.5 shrink-0 text-sky-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
+              <span>${row.arriveHighlight}</span>
+            </div>`
+          : '';
+
+        // Ticket & Cost Summary Pill (Shown prominently, especially in Ticket tab)
+        const ticketCostHtml = row.ticketCost
+          ? `<div class="mt-2 px-2.5 py-1.5 rounded-xl bg-indigo-50/90 border border-indigo-200/80 flex items-center justify-between gap-2 text-[10px]">
+              <span class="font-bold text-indigo-900">🎟️ ${row.ticketType}</span>
+              <span class="font-mono font-extrabold text-indigo-700 shrink-0">${row.ticketCost}</span>
+            </div>`
+          : '';
+
+        // Station reporting / departure reminder banner
+        const stationCallHtml = row.stationCall
+          ? `<div class="mt-2 px-2.5 py-1.5 rounded-xl ${row.mode === 'TRAIN' ? 'bg-amber-50 border border-amber-200/80 text-amber-900' : 'bg-slate-100/80 text-slate-700'} text-[10px] font-bold flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 shrink-0 ${row.mode === 'TRAIN' ? 'text-amber-600' : 'text-blue-600'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              <span>${row.stationCall}</span>
+            </div>`
+          : '';
+
+        // Cheapest Local Travel (Ola / Uber / Rapido / Metro / Shared Auto) & Cost Box
+        const localTravelHtml = row.localTravel
+          ? `<div class="mt-2.5 bg-emerald-50/85 border border-emerald-200/90 rounded-xl p-2.5">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-[10px] font-extrabold text-emerald-900 uppercase tracking-wider flex items-center gap-1">
+                  🚕 Cheapest Travel (Ola/Uber/Rapido)
+                </span>
+                <span class="font-mono text-[10px] font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-md shrink-0">${row.localTravel.cost3Pax}</span>
+              </div>
+              <div class="text-[11px] font-bold text-emerald-950">${row.localTravel.mode}</div>
+              <div class="text-[10px] text-emerald-800 mt-0.5 leading-snug">💡 ${row.localTravel.tip}</div>
+            </div>`
+          : '';
+
+        // Sightseeing spots & time required breakdown
+        const spotsHtml = (row.spots && row.spots.length > 0)
+          ? `<div class="mt-2.5 bg-slate-50/90 border border-slate-200/70 rounded-xl p-2.5">
+              <div class="text-[10px] font-extrabold text-slate-700 uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                <svg class="w-3 h-3 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /></svg>
+                <span>Travel Points &amp; Time Needed</span>
+              </div>
+              <div class="space-y-1">
+                ${row.spots.map(sp => `
+                  <div class="flex items-start justify-between gap-2 text-[11px]">
+                    <span class="text-slate-700 font-medium leading-tight">• ${sp.name}</span>
+                    <span class="font-mono text-[10px] font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded shrink-0">${sp.time}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>`
+          : '';
+
+        return `
+          <div class="flex items-stretch gap-3">
+            <!-- Left Time Column -->
+            <div class="w-12 shrink-0 text-right pt-1">
+              <div class="text-xs font-extrabold text-slate-800 font-mono">${row.startTime}</div>
+              <div class="text-[10px] font-medium text-slate-400 font-mono mt-0.5">${row.endTime}</div>
+            </div>
+
+            <!-- Middle Vertical Timeline Node & Line -->
+            <div class="flex flex-col items-center shrink-0">
+              <div class="w-2.5 h-2.5 rounded-full border-2 ${isDone ? 'border-emerald-600 bg-emerald-600' : 'border-blue-600 bg-white'} mt-1.5 z-10"></div>
+              ${!isLast ? `<div class="w-0.5 flex-1 ${isDone ? 'bg-emerald-300' : 'bg-blue-200'} my-1"></div>` : ''}
+            </div>
+
+            <!-- Right Event Card -->
+            <div class="flex-1 rounded-2xl border ${cardBg} p-3.5 transition-all">
+              ${arriveBannerHtml}
+
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${modePill}
+                  <span class="text-[10px] font-bold text-slate-500">${row.dateDay}</span>
+                  ${trainNoBadge}
+                </div>
+                <input
+                  type="checkbox"
+                  ${isDone ? 'checked' : ''}
+                  onchange="toggleStepDone(${row.step})"
+                  class="w-4 h-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer"
+                  title="Mark Booked / Done"
+                />
+              </div>
+
+              <div class="text-sm font-extrabold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'} leading-snug">
+                ${row.title}
+              </div>
+
+              <div class="text-[11px] text-slate-600 mt-1 space-y-0.5">
+                <div><span class="font-semibold text-slate-400">From:</span> ${row.departure}</div>
+                <div><span class="font-semibold text-slate-400">To:</span> ${row.arrival}</div>
+              </div>
+
+              ${ticketCostHtml}
+              ${stationCallHtml}
+              ${localTravelHtml}
+              ${spotsHtml}
+
+              <div class="mt-2.5 pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1">
+                  <span class="text-[10px] font-semibold text-slate-600">${row.notes}</span>
+                  ${stayBadge}
+                  ${urgentBadge}
+                </div>
+                <span class="text-[10px] font-mono font-bold text-blue-800 bg-blue-50 px-2 py-0.5 rounded-md">${row.duration}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.selectDate = selectDate;
+    window.stepDate = stepDate;
+    window.setTab = setTab;
+    window.toggleStepDone = toggleStepDone;
+    window.toggleInstallModal = toggleInstallModal;
+    window.toggleSimModal = toggleSimModal;
+    window.quickSim = quickSim;
+    window.applySimulatedTime = applySimulatedTime;
+    window.resetRealClock = resetRealClock;
+    window.jumpToLiveDay = jumpToLiveDay;
+    window.renderTimeline = renderTimeline;
+
+    updateBookedCounter();
+    updateLiveLocationBanner();
+    renderDateStrip();
+    renderTimeline();
+    setInterval(updateLiveLocationBanner, 30000);
+  </script>
+</body>
+</html>
